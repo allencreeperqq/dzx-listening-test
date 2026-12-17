@@ -1,0 +1,7 @@
+# GitHub Pages（Jekyll）不要對外提供的檔案：受試者不應看到研究設計細節
+exclude:
+  - SPEC.md
+  - README.md
+  - backend/
+  - analysis/
+  - tools/

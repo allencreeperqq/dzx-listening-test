@@ -1,0 +1,162 @@
+/* 〈大醉俠〉AI 歌聲聽測 — 手機優先、最小點擊區 44px、字級 ≥ 16px、支援深色模式 */
+:root {
+  --bg: #f6f3ee;
+  --card: #ffffff;
+  --text: #1f1d1a;
+  --muted: #5f5a52;
+  --line: #d9d3c9;
+  --accent: #8c2f1d;
+  --accent-text: #ffffff;
+  --accent-soft: #f4e4de;
+  --ok: #2e7d4f;
+  --warn: #a15c00;
+  --focus: #1a5fb4;
+  --radius: 12px;
+  font-size: 17px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161412;
+    --card: #221f1c;
+    --text: #f1ece4;
+    --muted: #b9b1a5;
+    --line: #3d3833;
+    --accent: #e0846c;
+    --accent-text: #1a0f0b;
+    --accent-soft: #3a2620;
+    --ok: #6fcf97;
+    --warn: #f2b45a;
+    --focus: #8ab4ff;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  line-height: 1.65;
+}
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+
+.site-header { background: var(--card); border-bottom: 1px solid var(--line); padding: 12px 0 10px; }
+.site-header h1 { font-size: 1.15rem; margin: 0 0 8px; }
+.stepper { display: flex; gap: 4px; list-style: none; padding: 0; margin: 0; }
+.stepper li { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+.stepper li.done { background: var(--accent); opacity: .55; }
+.stepper li.now { background: var(--accent); }
+
+main { padding-top: 16px; padding-bottom: 32px; outline: none; }
+.site-footer { color: var(--muted); font-size: .9rem; text-align: center; padding-bottom: 32px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 16px;
+}
+h2 { font-size: 1.3rem; margin: 0 0 12px; }
+h3 { font-size: 1.05rem; margin: 0 0 8px; }
+.muted { color: var(--muted); }
+.small { font-size: .9rem; }
+.center { text-align: center; }
+.warn { color: var(--warn); }
+
+/* 按鈕 */
+button, .btn {
+  font: inherit;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  padding: 8px 16px;
+  cursor: pointer;
+}
+button.primary {
+  background: var(--accent); color: var(--accent-text); border-color: var(--accent);
+  font-weight: 600; width: 100%; padding: 12px 16px;
+}
+button:disabled { opacity: .45; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.actions { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+
+/* 勾選 */
+.check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; cursor: pointer; min-height: 44px; }
+.check input { width: 22px; height: 22px; margin-top: 3px; flex: none; accent-color: var(--accent); }
+
+/* 單選題 */
+fieldset.q { border: 0; padding: 0; margin: 0 0 20px; }
+fieldset.q legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
+fieldset.q.missing legend { color: var(--warn); }
+fieldset.q.missing legend::after { content: "（尚未作答）"; font-weight: 400; font-size: .9rem; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choices.scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.choices.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.chip { position: relative; display: block; }
+.chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.chip span {
+  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+  min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--card); line-height: 1.3;
+}
+.choices.scale .chip span { padding: 8px 2px; font-size: .85rem; min-height: 64px; }
+.choices.scale .chip span b { font-size: 1.15rem; }
+.chip input:checked + span { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+.chip input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+.chip input:disabled + span { opacity: .4; }
+.chip input:disabled { cursor: not-allowed; }
+
+textarea {
+  font: inherit; width: 100%; min-height: 110px; padding: 10px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--card); color: var(--text);
+}
+
+/* 播放器（不可拖曳） */
+.player { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.play-btn { display: inline-flex; align-items: center; gap: 8px; flex: none; min-width: 112px; font-weight: 600; }
+.play-btn .icon { width: 1em; display: inline-block; text-align: center; }
+.player.playing .play-btn { background: var(--accent-soft); border-color: var(--accent); }
+.bar { flex: 1; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.fill { height: 100%; width: 0; background: var(--accent); }
+.status { flex: none; min-width: 2.6em; font-size: .9rem; color: var(--muted); text-align: right; }
+.player.heard .status { color: var(--ok); }
+.player.locked { opacity: .5; }
+
+.ref-card { position: sticky; top: 0; z-index: 5; box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+.ref-card h3 { margin: 0; font-size: .95rem; }
+.pair-row { display: grid; grid-template-columns: 2.2em 1fr; align-items: center; }
+.pair-row .tag { font-weight: 700; font-size: 1.3rem; color: var(--accent); }
+
+.progress-text { font-size: .9rem; color: var(--muted); margin-bottom: 6px; }
+.hint { font-size: .92rem; color: var(--muted); margin: 6px 0 0; }
+
+/* 耳機檢查 */
+.tones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+.tone { border: 2px solid var(--line); border-radius: 12px; padding: 14px 0; text-align: center; font-size: 1.4rem; font-weight: 700; transition: background .1s; }
+.tone.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+
+/* 備援 */
+.fallback textarea { min-height: 160px; font-family: ui-monospace, monospace; font-size: .8rem; }
+
+/* 載入中 */
+.loading-box { text-align: center; padding: 28px 12px; }
+.spinner { width: 32px; height: 32px; margin: 0 auto 12px; border: 4px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+/* debug 工具列 */
+.debug-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #222; color: #eee; font-size: 13px; padding: 6px 8px; z-index: 99; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.debug-bar button { min-height: 30px; min-width: 30px; padding: 2px 8px; font-size: 13px; background: #444; color: #fff; border-color: #666; }
+.debug-bar label { display: inline-flex; gap: 4px; align-items: center; }
+body.debug { padding-bottom: 60px; }
+
+@media (max-width: 400px) {
+  :root { font-size: 16px; }
+  .card { padding: 14px; }
+  .play-btn { min-width: 96px; padding: 8px 10px; }
+}

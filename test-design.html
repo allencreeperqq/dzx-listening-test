@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>分卷設計檢查</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+    td, th { border: 1px solid var(--line); padding: 4px 6px; text-align: center; }
+    .pass { color: var(--ok); font-weight: 700; }
+    .failx { color: #c00; font-weight: 700; }
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <h1>分卷設計檢查（design.js）</h1>
+  <div class="card" id="summary"></div>
+  <div class="card"><h2>檢查項目</h2><ul id="checks"></ul></div>
+  <div class="card"><h2>各卷配對</h2><div id="blocks"></div></div>
+  <div class="card"><h2>隨機化抽樣（重新整理會變）</h2><div id="sample"></div></div>
+</main>
+<script src="config.js"></script>
+<script src="design.js"></script>
+<script>
+  const C = window.CONFIG, D = window.Design;
+  const v = D.verify(C.CODES, C.N_BLOCKS);
+  // 額外檢查：重複題間隔、注意力題
+  const extra = [];
+  let gapOk = true, attOk = true;
+  for (let k = 0; k < 2000; k++) {
+    const m = D.buildMosTrials(C.CODES, true, C.REPEAT_MIN_GAP);
+    const r = m.findIndex((t) => t.repeat);
+    const f = m.findIndex((t) => !t.repeat && t.code === m[r].code);
+    if (m.length !== 14 || Math.abs(r - f) <= C.REPEAT_MIN_GAP || new Set(m.map((t) => t.code)).size !== 13) gapOk = false;
+    const p = D.buildPairTrials(1 + (k % 6), C.CODES, true);
+    const a = p.filter((t) => t.attention);
+    if (p.length !== 14 || a.length !== 1 || a[0].x !== a[0].y || p[0].attention) attOk = false;
+  }
+  extra.push({ name: `Part A：14 題、13 條件全評、重複題與首次間隔 > ${C.REPEAT_MIN_GAP}（2000 次抽樣）`, ok: gapOk });
+  extra.push({ name: 'Part B：14 題、1 題注意力題 X=Y 且不在第 1 題（2000 次抽樣）', ok: attOk });
+  const all = v.results.concat(extra);
+  const ok = all.every((r) => r.ok);
+  document.getElementById('summary').innerHTML = ok
+    ? '<h2 class="pass">✓ 全部檢查通過</h2>' : '<h2 class="failx">✗ 有檢查未通過</h2>';
+  document.getElementById('checks').innerHTML = all.map((r) =>
+    `<li class="${r.ok ? 'pass' : 'failx'}">${r.ok ? '✓' : '✗'} ${r.name}</li>`).join('');
+  document.getElementById('blocks').innerHTML = v.blocks.map((b, i) =>
+    `<h3>第 ${i + 1} 卷（?b=${i + 1}）</h3><table><tr>${b.map((_, j) => `<th>${j + 1}</th>`).join('')}</tr>` +
+    `<tr>${b.map((p) => `<td>${p[0]}<br>${p[1]}</td>`).join('')}</tr></table>`).join('');
+  const s = D.buildPairTrials(1, C.CODES, true);
+  document.getElementById('sample').innerHTML = '<p>第 1 卷 Part B 順序：</p><ol>' +
+    s.map((t) => `<li>X=${t.x}　Y=${t.y}${t.attention ? '（注意力題）' : ''}</li>`).join('') + '</ol>' +
+    '<p>Part A 順序：</p><ol>' + D.buildMosTrials(C.CODES, true, C.REPEAT_MIN_GAP)
+      .map((t) => `<li>${t.code}${t.repeat ? '（重複題）' : ''}</li>`).join('') + '</ol>';
+</script>
+</body>
+</html>

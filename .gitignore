@@ -1,0 +1,5 @@
+# ⚠ 解盲對照表與分析資料不可上傳到公開 repo
+analysis/
+*.ipynb_checkpoints
+.DS_Store
+.claude/
