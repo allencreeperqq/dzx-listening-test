@@ -59,10 +59,11 @@
       prior_completion: !!store.get(C.DONE_KEY),
       hp: { calibrated: false, idx: 0, trials: hpTrials },
       pre: {},
-      mos: { idx: 0, trials: D.buildMosTrials(C.CODES, C.MOS_REPEAT, C.REPEAT_MIN_GAP).map((t) => ({ ...t, score: null, plays: 0, heard: false })) },
+      mos: { idx: 0, trials: D.buildMosTrials(D.roundMos(block, C.CODES, C.MOS_PER_PERSON), C.MOS_REPEAT, C.REPEAT_MIN_GAP).map((t) => ({ ...t, score: null, plays: 0, heard: false })) },
       pairs: {
         idx: 0,
-        trials: D.buildPairTrials(block, C.CODES, C.ATTENTION_TRIAL).map((t) => ({
+        ref_heard: false,
+        trials: D.buildPairTrials(D.roundPairs(block, C.CODES), C.CODES, C.ATTENTION_TRIAL).map((t) => ({
           ...t, answer: null, plays_ref: 0, plays_x: 0, plays_y: 0, heard_ref: false, heard_x: false, heard_y: false })),
       },
       post: {},
@@ -386,7 +387,7 @@
       ok.addEventListener('click', () => { HP.stopAll(); hp.calibrated = true; save(); render(); });
       return;
     }
-    if (hp.idx >= hp.trials.length) { finishHeadphone(); return; }
+    if (hp.idx >= hp.trials.length) { goStep(2); return; }
     const tr = hp.trials[hp.idx];
     const canPlay = tr.plays < C.HEADPHONE.playsPerTrial;
     app.innerHTML = `<section class="card">
@@ -398,10 +399,8 @@
       <fieldset class="q"><legend>最小聲的是第幾個？</legend>
         ${radios('hp', [1, 2, 3].map((n) => ({ value: n, label: `第 ${n} 個` })), tr.answer, { cls: 'three', disabled: !tr.plays && !skipListen })}
       </fieldset>
-      <div class="actions"><button class="primary" id="next" disabled>${esc(T.next)}</button></div>
     </section>`;
     const tones = $$('.tone', app);
-    const next = $('#next');
     const enableAnswers = () => $$('input[name="hp"]', app).forEach((i) => { i.disabled = false; });
     $('#play').addEventListener('click', (e) => {
       e.target.disabled = true;
@@ -414,17 +413,10 @@
     $$('input[name="hp"]', app).forEach((i) => i.addEventListener('change', () => {
       tr.answer = Number(i.value);
       tr.correct = tr.order[tr.answer - 1] === 'quiet';
+      $$('input[name="hp"]', app).forEach((x) => { x.disabled = true; });
       save();
-      next.disabled = false;
+      setTimeout(() => { hp.idx++; save(); render(); }, 400); // 選完自動下一題
     }));
-    if (tr.answer) next.disabled = false;
-    next.addEventListener('click', () => { hp.idx++; save(); render(); });
-  }
-  function finishHeadphone() {
-    app.innerHTML = `<section class="card center">
-      <h2>耳機檢查完成</h2><p>謝謝！接下來請填寫幾題基本資料。</p>
-      <div class="actions"><button class="primary" id="go">${esc(T.continue)}</button></div></section>`;
-    $('#go').addEventListener('click', () => goStep(2));
   }
 
   /* Step 2 前測 */
@@ -515,7 +507,8 @@
     if (P.idx >= P.trials.length) { goStep(5); return; }
     const tr = P.trials[P.idx];
     const free = !C.REQUIRE_FULL_LISTEN || skipListen;
-    const canAnswer = () => free || (tr.heard_ref && tr.heard_x && tr.heard_y);
+    const refOk = () => tr.heard_ref || (!C.REF_EVERY_TRIAL && P.ref_heard);
+    const canAnswer = () => free || (refOk() && tr.heard_x && tr.heard_y);
     app.innerHTML = `
       <section class="card ref-card">
         <h3>${esc(C.REFERENCE.label)}</h3>
@@ -535,11 +528,11 @@
       </section>`;
     const next = $('#next');
     bindPlayer($('.player[data-key="ref"]', app), {
-      path: C.REFERENCE.src, heard: () => tr.heard_ref,
-      onPlay: () => { tr.plays_ref++; save(); }, onHeard: () => { tr.heard_ref = true; save(); },
+      path: C.REFERENCE.src, heard: refOk,
+      onPlay: () => { tr.plays_ref++; save(); }, onHeard: () => { tr.heard_ref = true; P.ref_heard = true; save(); },
     });
     bindPlayer($('.player[data-key="x"]', app), {
-      path: src(tr.x), heard: () => tr.heard_x, locked: () => !free && !tr.heard_ref,
+      path: src(tr.x), heard: () => tr.heard_x, locked: () => !free && !refOk(),
       onPlay: () => { tr.plays_x++; save(); }, onHeard: () => { tr.heard_x = true; save(); },
     });
     bindPlayer($('.player[data-key="y"]', app), {
@@ -549,7 +542,7 @@
     repaintHook = () => {
       $$('input[name="pair"]', app).forEach((i) => { i.disabled = !canAnswer(); });
       const lh = $('#lh');
-      lh.textContent = canAnswer() ? '' : !tr.heard_ref ? '請先完整聽完參考音' : !tr.heard_x ? '請完整聽完 X' : '請完整聽完 Y';
+      lh.textContent = canAnswer() ? '' : !refOk() ? '請先完整聽完參考音' : !tr.heard_x ? '請完整聽完 X' : '請完整聽完 Y';
       next.disabled = !(canAnswer() && tr.answer);
     };
     $$('input[name="pair"]', app).forEach((i) => i.addEventListener('change', () => {
@@ -606,6 +599,7 @@
       duration_sec: Math.round((t1 - t0) / 1000),
       ua_mobile: (navigator.userAgentData && navigator.userAgentData.mobile) || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent),
       stimulus_set: C.STIMULUS_SET,
+      design: { n_blocks: C.N_BLOCKS, mos_per_person: C.MOS_PER_PERSON, ref_every_trial: C.REF_EVERY_TRIAL },
       reference: C.REFERENCE.kind,
       prior_completion: S.prior_completion,
       step_times: S.step_times,

@@ -5,7 +5,7 @@
  * ========================================================================== */
 window.CONFIG = {
   /* 版本：正式施測用 '1.0'；網址加 ?pilot=1 會自動改成 '1.0-pilot'（試測資料） */
-  VERSION: '1.0',
+  VERSION: '1.1',
 
   /* 後端：Google Apps Script 網頁應用程式網址（第 13 節）。留空 = 直接顯示備援畫面 */
   ENDPOINT: '',
@@ -26,16 +26,18 @@ window.CONFIG = {
     label: '參考音：胡金銓導演說話片段',
   },
 
-  /* 分卷 */
-  N_BLOCKS: 6,
-  MOS_REPEAT: true,               // Part A 是否加一題重複題
+  /* 分卷（v1.1：每人題數減半，改靠人數；見 design.js） */
+  N_BLOCKS: 13,                   // 13 卷，網址 ?b=1..13；不帶參數就隨機
+  MOS_PER_PERSON: 7,              // Part A 每人評幾個條件（13 = 全評）
+  MOS_REPEAT: false,              // Part A 是否加一題重複題（一致性檢查）
   ATTENTION_TRIAL: true,          // Part B 是否加一題注意力題
   REPEAT_MIN_GAP: 3,              // 重複題與第一次出現至少隔幾題
+  REF_EVERY_TRIAL: false,         // true = 每題都要先聽完參考音；false = 只有第一次必聽，之後可自由重聽
 
   /* 耳機檢查（Woods et al., 2017） */
   HEADPHONE: {
-    trials: 6,
-    passMin: 5,
+    trials: 3,
+    passMin: 3,         // 3 題全對才算通過（喇叭外放猜中 3 題的機率約 4%）
     freq: 200,          // Hz
     toneSec: 1.0,
     rampSec: 0.1,
@@ -57,7 +59,7 @@ window.CONFIG = {
     consentHtml: `
       <p>本研究探討 AI 歌聲轉換技術重現已故導演胡金銓聲音的效果，以及聽眾對這類技術的看法。</p>
       <ul>
-        <li>預估時間：約 <strong>15–20 分鐘</strong>。</li>
+        <li>預估時間：約 <strong>10–12 分鐘</strong>。</li>
         <li><strong>全程匿名</strong>：不蒐集姓名、email 或任何可辨識個人身分的資訊。</li>
         <li>你可以<strong>隨時關閉網頁退出</strong>，不會有任何影響；未送出的資料不會被收集。</li>
         <li>請在<strong>安靜的地方、戴上耳機</strong>作答。</li>
@@ -69,7 +71,7 @@ window.CONFIG = {
     calibTitle: '音量校準',
     calibHtml: '<p>請戴上耳機，按下「播放校準音」，把音量調到<strong>清楚但舒適</strong>的程度。</p><p>調好之後，<strong>接下來整個聽測都請不要再改變音量</strong>。</p>',
     hpTitle: '耳機檢查',
-    hpHtml: '<p>每一題會連續播放<strong>三個聲音</strong>，請選出<strong>最小聲</strong>的是第幾個。</p><p>每題只能播放一次，共 6 題。</p>',
+    hpHtml: '<p>每一題會連續播放<strong>三個聲音</strong>，請選出<strong>最小聲</strong>的是第幾個。</p><p>每題只能播放一次，共 3 題，選完會自動進到下一題。</p>',
 
     preTitle: '基本資料與看法（前測）',
     attitudeIntro: '請依你目前的想法，選擇同意程度：',
@@ -80,7 +82,7 @@ window.CONFIG = {
     mosQuestion: '這段歌聲聽起來有多自然？',
     mosHint: '（像真人在唱，不必管像不像誰）',
     pairTitle: 'Part B｜相似度比對',
-    pairIntro: '每一題請<strong>先聽參考音</strong>，再依序聽 X 與 Y。',
+    pairIntro: '請<strong>先完整聽一次參考音</strong>，記住這個人的聲音；之後每題依序聽 X 與 Y（參考音可隨時重聽）。',
     pairQuestion: 'X 和 Y，哪一段的聲音比較像參考音中的人？',
 
     listenFirst: '請先完整聽完一次，才能作答',

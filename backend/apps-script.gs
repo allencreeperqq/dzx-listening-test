@@ -55,7 +55,7 @@ function countByBlock() {
   const count = {};
   rows.forEach((r) => {
     if (String(r[col('version')]).indexOf('pilot') >= 0) return;
-    const valid = r[col('headphone_pass')] === true && r[col('attention_pass')] === true && Number(r[col('duration_sec')]) >= 480;
+    const valid = r[col('headphone_pass')] === true && r[col('attention_pass')] === true && Number(r[col('duration_sec')]) >= 360;
     const b = r[col('block')];
     count[b] = count[b] || { total: 0, valid: 0 };
     count[b].total++;

@@ -7,7 +7,7 @@
   <title>分卷設計檢查</title>
   <link rel="stylesheet" href="style.css">
   <style>
-    table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+    table { border-collapse: collapse; width: 100%; font-size: .85rem; }
     td, th { border: 1px solid var(--line); padding: 4px 6px; text-align: center; }
     .pass { color: var(--ok); font-weight: 700; }
     .failx { color: #c00; font-weight: 700; }
@@ -18,42 +18,43 @@
   <h1>分卷設計檢查（design.js）</h1>
   <div class="card" id="summary"></div>
   <div class="card"><h2>檢查項目</h2><ul id="checks"></ul></div>
-  <div class="card"><h2>各卷配對</h2><div id="blocks"></div></div>
-  <div class="card"><h2>隨機化抽樣（重新整理會變）</h2><div id="sample"></div></div>
+  <div class="card"><h2>各卷內容</h2><div id="blocks"></div></div>
+  <div class="card"><h2>每人作答量與預估時間</h2><div id="time"></div></div>
 </main>
 <script src="config.js"></script>
 <script src="design.js"></script>
 <script>
   const C = window.CONFIG, D = window.Design;
-  const v = D.verify(C.CODES, C.N_BLOCKS);
-  // 額外檢查：重複題間隔、注意力題
-  const extra = [];
-  let gapOk = true, attOk = true;
+  const v = D.verify(C.CODES, C.N_BLOCKS, C.MOS_PER_PERSON);
+  let attOk = true, mosOk = true;
   for (let k = 0; k < 2000; k++) {
-    const m = D.buildMosTrials(C.CODES, true, C.REPEAT_MIN_GAP);
-    const r = m.findIndex((t) => t.repeat);
-    const f = m.findIndex((t) => !t.repeat && t.code === m[r].code);
-    if (m.length !== 14 || Math.abs(r - f) <= C.REPEAT_MIN_GAP || new Set(m.map((t) => t.code)).size !== 13) gapOk = false;
-    const p = D.buildPairTrials(1 + (k % 6), C.CODES, true);
+    const b = 1 + (k % C.N_BLOCKS);
+    const p = D.buildPairTrials(D.roundPairs(b, C.CODES), C.CODES, true);
     const a = p.filter((t) => t.attention);
-    if (p.length !== 14 || a.length !== 1 || a[0].x !== a[0].y || p[0].attention) attOk = false;
+    if (p.length !== 7 || a.length !== 1 || a[0].x !== a[0].y || p[0].attention) attOk = false;
+    const m = D.buildMosTrials(D.roundMos(b, C.CODES, C.MOS_PER_PERSON), C.MOS_REPEAT, C.REPEAT_MIN_GAP);
+    if (m.filter((t) => !t.repeat).length !== C.MOS_PER_PERSON) mosOk = false;
   }
-  extra.push({ name: `Part A：14 題、13 條件全評、重複題與首次間隔 > ${C.REPEAT_MIN_GAP}（2000 次抽樣）`, ok: gapOk });
-  extra.push({ name: 'Part B：14 題、1 題注意力題 X=Y 且不在第 1 題（2000 次抽樣）', ok: attOk });
-  const all = v.results.concat(extra);
+  const all = v.results.concat([
+    { name: 'Part B：每人 6 組 + 1 題注意力題（X=Y，不在第 1 題）（2000 次抽樣）', ok: attOk },
+    { name: `Part A：每人 ${C.MOS_PER_PERSON} 個條件（2000 次抽樣）`, ok: mosOk },
+  ]);
   const ok = all.every((r) => r.ok);
   document.getElementById('summary').innerHTML = ok
     ? '<h2 class="pass">✓ 全部檢查通過</h2>' : '<h2 class="failx">✗ 有檢查未通過</h2>';
   document.getElementById('checks').innerHTML = all.map((r) =>
     `<li class="${r.ok ? 'pass' : 'failx'}">${r.ok ? '✓' : '✗'} ${r.name}</li>`).join('');
-  document.getElementById('blocks').innerHTML = v.blocks.map((b, i) =>
-    `<h3>第 ${i + 1} 卷（?b=${i + 1}）</h3><table><tr>${b.map((_, j) => `<th>${j + 1}</th>`).join('')}</tr>` +
-    `<tr>${b.map((p) => `<td>${p[0]}<br>${p[1]}</td>`).join('')}</tr></table>`).join('');
-  const s = D.buildPairTrials(1, C.CODES, true);
-  document.getElementById('sample').innerHTML = '<p>第 1 卷 Part B 順序：</p><ol>' +
-    s.map((t) => `<li>X=${t.x}　Y=${t.y}${t.attention ? '（注意力題）' : ''}</li>`).join('') + '</ol>' +
-    '<p>Part A 順序：</p><ol>' + D.buildMosTrials(C.CODES, true, C.REPEAT_MIN_GAP)
-      .map((t) => `<li>${t.code}${t.repeat ? '（重複題）' : ''}</li>`).join('') + '</ol>';
+  document.getElementById('blocks').innerHTML = '<table><tr><th>卷</th><th>Part A 條件</th><th>Part B 配對</th></tr>' +
+    v.blocks.map((b, i) => `<tr><td>?b=${i + 1}</td><td>${b.mos.join(' ')}</td><td>${b.pairs.map((p) => p.join('–')).join('<br>')}</td></tr>`).join('') +
+    '</table>';
+  const clip = 16.8, hp = C.HEADPHONE.trials * (0.3 + 3 * (C.HEADPHONE.toneSec + C.HEADPHONE.gapSec) + 3);
+  const a = C.MOS_PER_PERSON * (clip + 6), b = 7 * (2 * clip + 8) + 12;
+  document.getElementById('time').innerHTML = `<ul>
+    <li>耳機檢查：${C.HEADPHONE.trials} 題 ≈ ${Math.round(hp)} 秒（另加校準約 20 秒）</li>
+    <li>Part A：${C.MOS_PER_PERSON} 段 ≈ ${(a / 60).toFixed(1)} 分</li>
+    <li>Part B：7 題 ≈ ${(b / 60).toFixed(1)} 分</li>
+    <li>加上說明與問卷約 3–4 分 → 總計約 ${Math.round((hp + 20 + a + b) / 60 + 3.5)} 分鐘</li>
+    <li>純聆聽下限 ≈ ${((C.MOS_PER_PERSON * clip + 6 * 2 * clip + 2 * clip + 10) / 60).toFixed(1)} 分（不可能比這更快完成）</li></ul>`;
 </script>
 </body>
 </html>
