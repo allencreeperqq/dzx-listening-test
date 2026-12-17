@@ -14,6 +14,7 @@
 | `backend/apps-script.gs` | 貼到 Google Apps Script 用（網站不載入） |
 | `analysis/` | ⚠ 解盲對照表與完整規格，已列入 `.gitignore`，**不可上傳** |
 | `tools/make_stimuli.sh` | 從 Drive 原始 MP3 產生刺激音檔 |
+| `tools/make_ref_candidates.sh` | 從說話錄音產生參考音候選供試聽 |
 | `tools/parse_results.py` | 把試算表匯出的 CSV 拆成分析用表格並解盲 |
 | `tools/make_placeholders.py` | 產生本機測試用的假音檔 |
 | `_config.yml` | 讓 GitHub Pages 不對外提供 SPEC/README/backend |
@@ -32,17 +33,14 @@ python3 -m http.server 8000
 
 ## ⚠ 上線前一定要做
 
-1. **替換音檔**：`audio/` 目前是假音檔（4 秒的嗡嗡聲）。依 SPEC 4.2 節用 ffmpeg 產生真正的 13 個片段，並向團隊索取參考音，用相同響度參數處理成 `audio/ref_speech.mp3`。替換後刪除 `audio/PLACEHOLDER_假音檔_請替換.txt`。
+1. **音檔（已完成 2026-12-17）**：13 個刺激音檔由 Drive 原始 MP3 剪出（0:50.8–1:07.6，−20 LUFS）；
+   參考音 `ref_speech.mp3` 取自說話錄音 `Hu-002.mp3` 的 1:04.0–1:13.6（9.6 秒，前後皆為自然停頓）。
+   若要重做：
    ```bash
-   ffmpeg -ss 50.8 -t 16.8 -i 輸入.mp3 \
-     -af "afade=t=in:d=0.3,afade=t=out:st=16.1:d=0.7,loudnorm=I=-20:TP=-1.5:LRA=11" \
-     -ar 44100 -ac 2 -b:a 128k audio/k代碼.mp3
+   bash tools/make_stimuli.sh <Drive 原始 MP3 資料夾>
+   bash tools/make_ref_candidates.sh <說話錄音資料夾>   # 產生參考音候選到 analysis/ref_candidates/，本機開 /analysis/ref_candidates/ 試聽
    ```
-   代碼與原始檔的對照在 `analysis/conditions.csv`。也可以把 Drive「完整版」整個資料夾下載下來，一次轉完：
-   ```bash
-   bash tools/make_stimuli.sh ~/Downloads/完整版 [參考音檔]
-   ```
-2. **設定後端**：依 SPEC 第 13 節部署 `backend/apps-script.gs`，把網址貼到 `config.js` 的 `ENDPOINT`。
+2. **後端（已完成 2026-12-17）**：`config.js` 的 `ENDPOINT` 已指向 Apps Script；改 `.gs` 後記得「管理部署作業 → 新版本」。
 3. 確認 `analysis/` 沒有被 commit：`git status` 不應出現它。
 
 ## 更新內容
