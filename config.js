@@ -8,7 +8,7 @@ window.CONFIG = {
   VERSION: '1.1',
 
   /* 後端：Google Apps Script 網頁應用程式網址（第 13 節）。留空 = 直接顯示備援畫面 */
-  ENDPOINT: '',
+  ENDPOINT: 'https://script.google.com/macros/s/AKfycbxrnPKyOkADpRuyN-YbY1DaxU-iKiRUFu_8kubx3munCBH35JWpu0DvCvYN2-3oHYUBVg/exec',
   SUBMIT_TIMEOUT_MS: 10000,
 
   /* 刺激音檔 —— 順序固定（design.js 的分卷依此順序編號 0..12），依代碼數字排序，與條件無關 */
