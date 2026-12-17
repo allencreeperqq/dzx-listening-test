@@ -52,6 +52,7 @@
     return {
       pid: uuid(),
       version: C.VERSION + (PILOT ? '-pilot' : ''),
+      design: { n_blocks: C.N_BLOCKS, mos_per_person: C.MOS_PER_PERSON, ref_every_trial: C.REF_EVERY_TRIAL },
       block, block_assigned: assigned,
       started_at: null,
       step: 0,
@@ -599,7 +600,7 @@
       duration_sec: Math.round((t1 - t0) / 1000),
       ua_mobile: (navigator.userAgentData && navigator.userAgentData.mobile) || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent),
       stimulus_set: C.STIMULUS_SET,
-      design: { n_blocks: C.N_BLOCKS, mos_per_person: C.MOS_PER_PERSON, ref_every_trial: C.REF_EVERY_TRIAL },
+      design: S.design,  // 建立進度當時的設計參數
       reference: C.REFERENCE.kind,
       prior_completion: S.prior_completion,
       step_times: S.step_times,
@@ -709,6 +710,9 @@
   }
 
   /* ------------------------------------------------------------ 啟動 */
+  // 網站改版後，舊版本存下的未完成進度（題數、設計不同）直接作廢，從新版本重新開始；
+  // 但已作答完、只是送出失敗的舊資料保留，讓受試者仍能重送。
+  if (S && S.pid && String(S.version).split('-')[0] !== C.VERSION && S.step < 6) S = null;
   // QR code 指定的卷別優先：若舊進度還沒按「開始」，就以網址的 ?b= 重新建立
   if (S && S.pid && !S.consent && /[?&]b=\d/.test(location.search)) {
     const want = D.pickBlock(location.search, C.N_BLOCKS);
