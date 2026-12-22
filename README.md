@@ -17,6 +17,7 @@
 | `tools/make_ref_candidates.sh` | 從說話錄音產生參考音候選供試聽 |
 | `tools/parse_results.py` | 把試算表匯出的 CSV 拆成分析用表格並解盲 |
 | `tools/make_placeholders.py` | 產生本機測試用的假音檔 |
+| `qr/` | 發放用 QR code（PNG／SVG）與列印頁 `qr/print.html`（本機開啟列印，不放上網站） |
 | `_config.yml` | 讓 GitHub Pages 不對外提供 SPEC/README/backend |
 
 ## 本機測試
@@ -69,7 +70,7 @@ Repo → Settings → Pages → Source：`Deploy from a branch`，Branch：`main
 
 | 項目 | 每人 | 說明 |
 |---|---|---|
-| 耳機檢查 | 3 題，全對才算通過 | 選完自動下一題 |
+| 耳機檢查 | 3 題，全對才算通過 | 可重複播放、邊聽邊調音量，按「下一題」前進（播放次數有記錄） |
 | Part A 自然度 | 7 段 | 13 卷輪流，每個條件被評的次數相同 |
 | Part B 相似度 | 6 組 + 1 題注意力題 | 循環賽排程：每人 12 個條件各出現 1 次；13 卷合起來 78 組各一次 |
 | 參考音 | 第一題必須完整聽一次 | 之後可隨時重聽（`REF_EVERY_TRIAL` 可改回每題必聽） |

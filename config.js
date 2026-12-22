@@ -5,7 +5,7 @@
  * ========================================================================== */
 window.CONFIG = {
   /* 版本：正式施測用 '1.0'；網址加 ?pilot=1 會自動改成 '1.0-pilot'（試測資料） */
-  VERSION: '1.1',
+  VERSION: '1.2',
 
   /* 後端：Google Apps Script 網頁應用程式網址（第 13 節）。留空 = 直接顯示備援畫面 */
   ENDPOINT: 'https://script.google.com/macros/s/AKfycbxrnPKyOkADpRuyN-YbY1DaxU-iKiRUFu_8kubx3munCBH35JWpu0DvCvYN2-3oHYUBVg/exec',
@@ -44,7 +44,7 @@ window.CONFIG = {
     gapSec: 0.5,
     quietDb: -6,        // 正確答案（較小聲）
     baseGain: 0.3,
-    playsPerTrial: 1,   // 每題可播放次數（原研究為 1 次）
+    playsPerTrial: 0,   // 每題可播放次數：0 = 不限（可邊聽邊調音量）；原研究為 1 次
   },
 
   /* 作答規則 */
@@ -71,7 +71,8 @@ window.CONFIG = {
     calibTitle: '音量校準',
     calibHtml: '<p>請戴上耳機，按下「播放校準音」，把音量調到<strong>清楚但舒適</strong>的程度。</p><p>調好之後，<strong>接下來整個聽測都請不要再改變音量</strong>。</p>',
     hpTitle: '耳機檢查',
-    hpHtml: '<p>每一題會連續播放<strong>三個聲音</strong>，請選出<strong>最小聲</strong>的是第幾個。</p><p>每題只能播放一次，共 3 題，選完會自動進到下一題。</p>',
+    hpHtml: '<p>每一題會連續播放<strong>三個聲音</strong>，請選出<strong>最小聲</strong>的是第幾個。</p><p>共 3 題。每題可以<strong>重複播放</strong>，聽不清楚可以先調整耳機音量再聽一次，確定後按「下一題」。</p>',
+    hpReplayHint: '聽不清楚？可以調整音量後按「再播一次」。',
 
     preTitle: '基本資料與看法（前測）',
     attitudeIntro: '請依你目前的想法，選擇同意程度：',

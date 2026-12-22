@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>〈大醉俠〉AI 歌聲聽測 — QR code（列印用）</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; color: #1f1d1a; background: #eee; }
+  .page { width: 210mm; min-height: 297mm; margin: 12px auto; padding: 18mm 16mm; background: #fff; display: flex; flex-direction: column; align-items: center; text-align: center; page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  h1 { font-size: 30pt; margin: 0 0 4mm; letter-spacing: .04em; }
+  .sub { font-size: 14pt; color: #5f5a52; margin: 0 0 10mm; }
+  .qr { width: 120mm; height: 120mm; }
+  .url { font-family: ui-monospace, monospace; font-size: 11pt; margin: 4mm 0 10mm; word-break: break-all; color: #5f5a52; }
+  ul { text-align: left; font-size: 15pt; line-height: 1.8; margin: 0; padding-left: 1.2em; }
+  .note { margin-top: auto; font-size: 10pt; color: #8a847a; }
+  .tag { display: inline-block; background: #8c2f1d; color: #fff; font-weight: 700; padding: 2mm 5mm; border-radius: 3mm; margin-bottom: 6mm; font-size: 13pt; }
+  .toolbar { text-align: center; padding: 10px; font: 15px system-ui; }
+  .toolbar button { font: inherit; padding: 8px 18px; }
+  @media print { body { background: #fff; } .page { margin: 0; width: auto; min-height: auto; } .toolbar { display: none; } }
+</style>
+</head>
+<body>
+<div class="toolbar"><button onclick="print()">列印</button>　第 1 頁：正式施測（發放用）｜第 2 頁：試測用（只給 3–5 位試測者）</div>
+
+<section class="page">
+  <h1>〈大醉俠〉AI 歌聲聽測</h1>
+  <p class="sub">一項關於 AI 重現胡金銓導演歌聲的學術研究</p>
+  <img class="qr" src="listening-test.svg" alt="聽測網址 QR code">
+  <div class="url">https://allencreeperqq.github.io/dzx-listening-test/</div>
+  <ul>
+    <li>🎧 <strong>請戴耳機</strong>，在安靜的地方作答</li>
+    <li>⏱ 約 <strong>10–12 分鐘</strong>，手機或電腦皆可</li>
+    <li>🔒 全程匿名，可隨時退出</li>
+    <li>🏠 回家後再做也可以，效果更好</li>
+  </ul>
+  <p class="note">僅供學術研究使用</p>
+</section>
+
+<section class="page">
+  <span class="tag">試測用｜請勿公開發放</span>
+  <h1>〈大醉俠〉AI 歌聲聽測</h1>
+  <p class="sub">試測版：資料會標記為 pilot，不列入正式分析</p>
+  <img class="qr" src="listening-test_pilot.svg" alt="試測網址 QR code">
+  <div class="url">https://allencreeperqq.github.io/dzx-listening-test/?pilot=1</div>
+  <ul>
+    <li>請戴耳機完整做一次</li>
+    <li>記下實際花費時間</li>
+    <li>記下看不懂、卡住或聽不清楚的地方</li>
+  </ul>
+  <p class="note">僅供學術研究使用</p>
+</section>
+</body>
+</html>

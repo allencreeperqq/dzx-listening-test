@@ -390,34 +390,40 @@
     }
     if (hp.idx >= hp.trials.length) { goStep(2); return; }
     const tr = hp.trials[hp.idx];
-    const canPlay = tr.plays < C.HEADPHONE.playsPerTrial;
+    const limit = C.HEADPHONE.playsPerTrial;            // 0 = 不限次數
+    const canPlay = () => !limit || tr.plays < limit;
+    const playLabel = () => (tr.plays ? '↻ 再播一次' : '▶ 播放三個聲音');
     app.innerHTML = `<section class="card">
       <h2>${esc(T.hpTitle)}</h2>
       <div class="progress-text">第 ${hp.idx + 1} / ${hp.trials.length} 題</div>
       ${hp.idx === 0 ? T.hpHtml : ''}
-      <button id="play" type="button" ${canPlay ? '' : 'disabled'}>▶ 播放三個聲音</button>
+      <button id="play" type="button" ${canPlay() ? '' : 'disabled'}>${playLabel()}</button>
       <div class="tones" aria-hidden="true"><div class="tone">1</div><div class="tone">2</div><div class="tone">3</div></div>
       <fieldset class="q"><legend>最小聲的是第幾個？</legend>
         ${radios('hp', [1, 2, 3].map((n) => ({ value: n, label: `第 ${n} 個` })), tr.answer, { cls: 'three', disabled: !tr.plays && !skipListen })}
       </fieldset>
+      <p class="hint">${esc(T.hpReplayHint)}</p>
+      <div class="actions"><button class="primary" id="next" ${tr.answer ? '' : 'disabled'}>${esc(T.next)}</button></div>
     </section>`;
     const tones = $$('.tone', app);
+    const play = $('#play'), next = $('#next');
     const enableAnswers = () => $$('input[name="hp"]', app).forEach((i) => { i.disabled = false; });
-    $('#play').addEventListener('click', (e) => {
-      e.target.disabled = true;
+    play.addEventListener('click', () => {
+      play.disabled = true;
       tr.plays++; save();
       HP.playTrial(tr.order, (i) => tones.forEach((t, k) => t.classList.toggle('on', k === i)), () => {
         enableAnswers();
-        if (tr.plays < C.HEADPHONE.playsPerTrial) e.target.disabled = false;
+        play.textContent = playLabel();
+        play.disabled = !canPlay();
       });
     });
     $$('input[name="hp"]', app).forEach((i) => i.addEventListener('change', () => {
       tr.answer = Number(i.value);
       tr.correct = tr.order[tr.answer - 1] === 'quiet';
-      $$('input[name="hp"]', app).forEach((x) => { x.disabled = true; });
       save();
-      setTimeout(() => { hp.idx++; save(); render(); }, 400); // 選完自動下一題
+      next.disabled = false;
     }));
+    next.addEventListener('click', () => { HP.stopAll(); hp.idx++; save(); render(); });
   }
 
   /* Step 2 前測 */
@@ -607,7 +613,7 @@
       pre: S.pre,
       headphone: {
         correct: hpCorrect, total: S.hp.trials.length, pass: hpCorrect >= C.HEADPHONE.passMin,
-        trials: S.hp.trials.map((t) => ({ order: t.order.join(','), answer: t.answer, correct: t.correct })),
+        trials: S.hp.trials.map((t) => ({ order: t.order.join(','), answer: t.answer, correct: t.correct, plays: t.plays })),
       },
       mos: mosMain.map((t) => ({ code: t.code, score: t.score, order: S.mos.trials.indexOf(t) + 1, plays: t.plays })),
       mos_repeat: rep ? (() => {
